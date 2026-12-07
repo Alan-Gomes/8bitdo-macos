@@ -42,8 +42,10 @@ controller a full Xbox Elite-compatible pad:
      [03 02] (report 3 = the Xbox BLE rumble report), its length grows to 8,
      and its write callback runs a new TC32 handler that reads the two main
      motor bytes (value[3] = low, value[4] = high - the Xbox BT rumble layout
-     SDL uses: [3, 0x0F, LT, RT, LOW, HIGH, 0xFF, 0x00, 0xEB]) and feeds the
-     firmware's motor scheduler.
+     SDL uses: [3, 0x0F, LT, RT, LOW, HIGH, 0xFF, 0x00, 0xEB]), folds in the
+     trigger bytes (max(LOW, LT), max(HIGH, RT)), rescales 0..100 to the
+     motor range (v ? min(255, 3v + 60) : 0) and feeds the firmware's motor
+     scheduler. Source: asm/rumble_handler.s.
   5. Telink CRC recomputed.
 
 Cave and handler are hand-written TC32 assembled with the tc32-elf toolchain;
@@ -84,7 +86,7 @@ TRAILER_LEN = 0xDC
 HOOK_HEX = "0c90029cc006c006c006c006"
 CAVE_HEX = "88606c066d0620b5684820406040a848a040e040e848204160412849a041e041a84981f0214281f96142684981f0a14281f9e142284808a801c400a0008001b02043e849dba108006043284a7ca10800a04300a0e84902ec04a10a0092f803ec20a10b001bf91a03e243224400a06044a04440a01da122ec13a3fc974b990860f397c09b"
 NEW_MAP_HEX = "05010905a1018501093009310933093426ffff950475108102050209c409c526ffff95027510810205010939250895017504814295017504810305091901291025019510750181020600ff0901750895048102050f092185030970750895089102c0"
-HANDLER_HEX = "106504ec204b614b1ea2f797af9b00a0106d"
+HANDLER_HEX = "106504ec204ba24a900200c210ec00a805c042f080e83cb0ffa800c9ffa0614be34a990200c219ec00a905c04bf0c9e83cb1ffa900c9ffa11ea2f797979b00a0106d"
 
 HOOK = bytes.fromhex(HOOK_HEX)
 CAVE = bytes.fromhex(CAVE_HEX)
