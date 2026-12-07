@@ -16,7 +16,7 @@ cd "$(dirname "$0")"
 # Official 1.06 beta for model 0x301B (the only supported input).
 BETA_SHA256="11c8d195d3ca76da24a33ba92ad9d7ae8ad6f455244864bed4c66898e9074bfb"
 # Deterministic result of the full-emulation patch.
-XBOX_FULL_SHA256="18e2c710def1832177b17dbade1f81b9f2aa8c11bf7e5ce71567d0e6d05f34c1"
+XBOX_FULL_SHA256="3271db675e1a8dec964e3ebd09ea0593f6cecf04f7f8c17cca6a8b63245419a2"
 
 SRC="${1:-}"
 DST="${2:-ultimate2c-1.06beta-xbox-full.dat}"

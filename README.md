@@ -33,15 +33,12 @@ backup first, but that is not a guarantee of recovery.
 
 ## Usage
 
-### Quick start: flash the prebuilt firmware
+### Quick start
 
-Download the patched firmware:
-
-```sh
-curl -LO https://github.com/Alan-Gomes/8bitdo-macos/releases/download/0.02/ultimate2c-1.06beta-xbox-full.dat
-```
-
-Then follow [Flashing](#flashing) below.
+This fork changes the rumble handler, so upstream's prebuilt `0.02` release
+no longer matches the pinned hash. Build the firmware from the official 1.06
+beta (see [Build it yourself](#build-it-yourself)), then follow
+[Flashing](#flashing) below.
 
 ### Flashing
 
@@ -82,9 +79,8 @@ mode.
    ./patch-xbox-full-firmware.sh 8bitdo-ultimate-2c-wireless_v1.06-beta_model-0x301B.dat
    ```
 
-   Output: `ultimate2c-1.06beta-xbox-full.dat`. It matches the prebuilt
-   download above byte for byte (same SHA-256), so it can be flashed with the
-   same [Flashing](#flashing) steps.
+   Output: `ultimate2c-1.06beta-xbox-full.dat` (SHA-256 pinned below), ready
+   for the [Flashing](#flashing) steps.
 
 
 ## Status
@@ -99,7 +95,7 @@ mode.
 | Home | yes |
 | L3 / R3 (stick clicks) | yes |
 | D-pad (all eight directions) | yes |
-| Rumble (CoreHaptics / GameController haptics) | yes |
+| Rumble (CoreHaptics / GameController haptics) | yes, rescaled to full motor range; trigger rumble folded into the grip motors |
 | L4 / R4 extra bumpers | wire only, see below |
 
 The L4/R4 buttons are encoded correctly on the wire (Xbox Elite paddle byte,
@@ -117,7 +113,7 @@ presentation changed.
 | File | SHA-256 |
 |---|---|
 | Input: official 1.06 beta (`0x301B`) | `11c8d195d3ca76da24a33ba92ad9d7ae8ad6f455244864bed4c66898e9074bfb` |
-| Output: patched firmware | `18e2c710def1832177b17dbade1f81b9f2aa8c11bf7e5ce71567d0e6d05f34c1` |
+| Output: patched firmware | `3271db675e1a8dec964e3ebd09ea0593f6cecf04f7f8c17cca6a8b63245419a2` |
 
 `patch-xbox-full-firmware.sh` refuses any input that does not match the first
 hash and any output that does not match the second. `flash-firmware.sh`

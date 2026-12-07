@@ -18,7 +18,7 @@ cd "$(dirname "$0")"
 
 # Firmware builds this script will flash: the deterministic result of patching
 # the official 1.06 beta with patch-xbox-full-firmware.sh.
-XBOX_FULL_SHA256="18e2c710def1832177b17dbade1f81b9f2aa8c11bf7e5ce71567d0e6d05f34c1"
+XBOX_FULL_SHA256="3271db675e1a8dec964e3ebd09ea0593f6cecf04f7f8c17cca6a8b63245419a2"
 
 FW="${1:-ultimate2c-1.06beta-xbox-full.dat}"
 

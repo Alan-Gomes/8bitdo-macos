@@ -56,11 +56,11 @@ without recomputing the CRC; anything inside the CRC-covered region cannot.
 | 3 | GATT map length | `0x11868` | `0x74` (116) | `0x62` (98) |
 | 4 | Input notify hook | `0x5B38` | `notify(0x40, 0x1D, sp, 10)` call | `tjl 0x12340` + 4 nops |
 | 5 | Code cave | `0x12340` | zeros | 132 bytes of TC32 |
-| 6 | Motor handler | `0x123C4` | zeros | 18 bytes of TC32 |
-| 7 | Static report reference | `0x123D6` | zeros | `03 02` |
+| 6 | Motor handler | `0x123C4` | zeros | 66 bytes of TC32 (`asm/rumble_handler.s`) |
+| 7 | Static report reference | `0x12406` | zeros | `03 02` |
 | 8 | Output attr length | `0x11820` | `1` | `8` |
 | 9 | Output write callback | `0x1182C` | `0` | `0x183A9` |
-| 10 | Output report reference | `0x11840` | `0x842E14` (RAM) | `0x183BA` (static) |
+| 10 | Output report reference | `0x11840` | `0x842E14` (RAM) | `0x183EA` (static) |
 | 11 | Telink CRC | `0x1233C` | recomputed | recomputed |
 
 ### 1. Identity: the PnP ID
@@ -183,6 +183,17 @@ therefore reads `buffer[12]` (LOW) and `buffer[13]`
 (HIGH) and feeds those to the scheduler — the same two bytes a genuine Xbox
 controller's rumble would drive.
 
+Scaling. Xbox rumble magnitudes are 0..100, but the motor scheduler takes
+0..255, so passing them through raw capped rumble at ~39%. The handler
+(`asm/rumble_handler.s`) also folds in the trigger-rumble bytes (`buffer[10]`
+LT, `buffer[11]` RT), which this controller has no motors for, and lifts the
+low end where the motors barely spin:
+
+```
+left  = max(LOW,  LT);  right = max(HIGH, RT)
+motor = v == 0 ? 0 : min(255, 3*v + 60)     (25% -> 135, 65%+ -> 255)
+```
+
 Verified on macOS: both Apple's CoreHaptics path (the one games use, via
 `GCDeviceHaptics`) and direct `IOHIDDeviceSetReport` writes spin the motors.
 
@@ -215,7 +226,7 @@ main firmware logic is untouched.
 
 The script refuses any input whose SHA-256 is not the official 1.06 beta and
 any output whose SHA-256 is not the known-good result
-(`18e2c710def1832177b17dbade1f81b9f2aa8c11bf7e5ce71567d0e6d05f34c1`). To
+(`3271db675e1a8dec964e3ebd09ea0593f6cecf04f7f8c17cca6a8b63245419a2`). To
 inspect a build, disassemble with the tc32 toolchain (see
 [developing-patches.md](developing-patches.md)) and compare with the offsets
 table above.
